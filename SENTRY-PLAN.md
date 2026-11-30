@@ -32,7 +32,7 @@ Keep all logic in src/core (pure functions + adapters); the web UI and Obsidian 
 - [x] 2. Add core types for QueueItem, Source, Priority and NextAction
 - [x] 3. Implement queue merge/dedupe/rank logic with unit tests
 - [x] 4. Add adapters for todos, calendar/.ics, git branches and exported tabs
-- [ ] 5. Add CLI command to print today's queue and next action
+- [x] 5. Add CLI command to print today's queue and next action
 - [ ] 6. Add local web server serving the UI and JSON API
 - [ ] 7. Build the web dashboard showing queue, reasons and source links
 - [ ] 8. Add stale/done detection and refresh command
