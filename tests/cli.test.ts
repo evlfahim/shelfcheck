@@ -48,3 +48,16 @@ describe('CLI flag position', () => {
     expect(JSON.parse(out)).toHaveProperty('items');
   });
 });
+
+describe('CLI unknown command', () => {
+  it('prints error and exits non-zero', () => {
+    let code = 0; let err = '';
+    try {
+      execFileSync('npx', ['tsx', 'src/cli/index.ts', 'bogus', '--data-dir', dir], { encoding: 'utf8', stdio: ['ignore','pipe','pipe'] });
+    } catch (e: any) {
+      code = e.status; err = e.stderr?.toString() ?? '';
+    }
+    expect(code).not.toBe(0);
+    expect(err).toContain("unknown command 'bogus'");
+  });
+});

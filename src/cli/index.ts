@@ -17,8 +17,12 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import type { QueueItem, Queue } from '../core/index.js';
 
+const KNOWN = ['queue','next','refresh','export','import','help'] as const;
+type KnownCommand = typeof KNOWN[number];
+
 interface CliOptions {
-  command: 'queue' | 'next' | 'refresh' | 'export' | 'import' | 'help';
+  command: KnownCommand | 'unknown';
+  rawCommand?: string;
   dataDir: string;
   json: boolean;
   out?: string;
@@ -27,7 +31,7 @@ interface CliOptions {
 
 function parseArgs(argv: string[]): CliOptions {
   const args = [...argv];
-  let command: CliOptions['command'] | undefined;
+  let command: string | undefined;
   let flagDir: string | undefined;
   let json = false;
   let out: string | undefined;
@@ -42,11 +46,13 @@ function parseArgs(argv: string[]): CliOptions {
     else if (a === '--file') file = args.shift();
     else if (a.startsWith('--file=')) file = a.slice('--file='.length);
     else if (a === '--help' || a === '-h') return { command: 'help', dataDir: 'data', json };
-    else if (!command) command = a as CliOptions['command'];
+    else if (!command) command = a;
     // extra positional args are ignored
   }
   const { dataDir } = resolveDataDir(flagDir);
-  return { command: command ?? 'queue', dataDir, json, out, file };
+  if (!command) return { command: 'queue', dataDir, json, out, file };
+  if ((KNOWN as readonly string[]).includes(command)) return { command: command as KnownCommand, dataDir, json, out, file };
+  return { command: 'unknown', rawCommand: command, dataDir, json, out, file };
 }
 
 function loadItemsCli(dataDir: string, now: Date) {
@@ -105,6 +111,13 @@ Data directory (default: ./data or \$SHELFCHECK_DATA_DIR):
 function main(): void {
   const opts = parseArgs(process.argv.slice(2));
   if (opts.command === 'help') { printHelp(); return; }
+  if (opts.command === 'unknown') {
+    console.error(`error: unknown command '${opts.rawCommand}'`);
+    console.error('');
+    console.error('Run "shelfcheck help" for usage.');
+    process.exitCode = 1;
+    return;
+  }
   const now = new Date();
   const rawItems = loadItemsCli(opts.dataDir, now);
   const { items, changes } = applyDetection(rawItems, now);
