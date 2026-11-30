@@ -70,6 +70,15 @@ const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.arg
 if (isMain) {
   const opts = parseArgs(process.argv.slice(2));
   const server = createApp(opts);
+  server.on('error', (err: NodeJS.ErrnoException) => {
+    if (err.code === 'EADDRINUSE') {
+      console.error(`error: port ${opts.port} is already in use`);
+      console.error(`Try another port: --port <port> or PORT=<port>`);
+      process.exit(1);
+    }
+    console.error(`error: ${err.message}`);
+    process.exit(1);
+  });
   server.listen(opts.port, () => {
     console.log(`ShelfCheck UI: http://localhost:${opts.port}/`);
     console.log(`Data dir: ${opts.dataDir}`);

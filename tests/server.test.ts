@@ -50,3 +50,19 @@ describe('web server', () => {
     expect(res.status).toBe(404);
   });
 });
+
+describe('server startup errors', () => {
+  it('reports EADDRINUSE cleanly', async () => {
+    const { createApp } = await import('../src/server/index.js');
+    const a = createApp({ port: 0, dataDir: '/tmp' });
+    await new Promise<void>((r) => a.listen(0, '127.0.0.1', r));
+    const port = (a.address() as any).port;
+    const b = createApp({ port, dataDir: '/tmp' });
+    const err = await new Promise<Error>((resolve) => {
+      b.on('error', resolve);
+      b.listen(port, '127.0.0.1');
+    });
+    expect((err as NodeJS.ErrnoException).code).toBe('EADDRINUSE');
+    a.close();
+  });
+});
