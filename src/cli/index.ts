@@ -12,11 +12,11 @@
  *   tabs.json     — JSON array of exported tabs
  *   branches.txt  — pipe-delimited "name|lastCommit|subject" lines
  */
-import { buildQueue, loadItems } from '../core/index.js';
+import { buildQueue, loadItems, applyDetection } from '../core/index.js';
 import type { QueueItem, Queue } from '../core/index.js';
 
 interface CliOptions {
-  command: 'queue' | 'next' | 'help';
+  command: 'queue' | 'next' | 'refresh' | 'help';
   dataDir: string;
   json: boolean;
 }
@@ -75,6 +75,7 @@ function printHelp(): void {
 Usage:
   shelfcheck queue [--data-dir DIR] [--json]   Print today's queue and next action
   shelfcheck next  [--data-dir DIR] [--json]   Print only the next action
+  shelfcheck refresh [--data-dir DIR] [--json] Re-scan sources, mark stale/done items
   shelfcheck help                              Show this help
 
 Data directory (default: ./data or \$SHELFCHECK_DATA_DIR):
@@ -88,8 +89,25 @@ function main(): void {
   const opts = parseArgs(process.argv.slice(2));
   if (opts.command === 'help') { printHelp(); return; }
   const now = new Date();
-  const items = loadItemsCli(opts.dataDir, now);
+  const rawItems = loadItemsCli(opts.dataDir, now);
+  const { items, changes } = applyDetection(rawItems, now);
   const queue = buildQueue(items, now);
+
+  if (opts.command === 'refresh') {
+    if (opts.json) {
+      console.log(JSON.stringify({ changes, queue }, null, 2));
+      return;
+    }
+    if (changes.length === 0) {
+      console.log('No stale/done changes detected.');
+    } else {
+      console.log(`Detected ${changes.length} change(s):`);
+      for (const c of changes) console.log(`  ${c.id}: ${c.from} -> ${c.to}`);
+    }
+    console.log('');
+    console.log(formatQueue(queue));
+    return;
+  }
 
   if (opts.command === 'next') {
     if (opts.json) {

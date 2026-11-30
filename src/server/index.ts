@@ -14,7 +14,7 @@ import { createServer, type Server } from 'node:http';
 import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildQueue, loadItems, scoreItem } from '../core/index.js';
+import { buildQueue, loadItems, scoreItem, applyDetection } from '../core/index.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const UI_FILE = join(__dirname, '..', 'ui', 'index.html');
@@ -41,11 +41,12 @@ export function createApp(opts: ServerOptions): Server {
     if (url.pathname === '/api/health') return send(200, JSON.stringify({ ok: true }));
     if (url.pathname === '/api/queue' || url.pathname === '/api/next') {
       const now = new Date();
-      const { items, warnings } = loadItems(opts.dataDir, now);
+      const { items: raw, warnings } = loadItems(opts.dataDir, now);
+      const { items, changes } = applyDetection(raw, now);
       const queue = buildQueue(items, now);
       if (url.pathname === '/api/next') return send(200, JSON.stringify(queue.nextAction));
       const itemsWithScore = queue.items.map((i) => ({ ...i, score: scoreItem(i, now) }));
-      return send(200, JSON.stringify({ ...queue, items: itemsWithScore, warnings }));
+      return send(200, JSON.stringify({ ...queue, items: itemsWithScore, warnings, changes }));
     }
     return send(404, JSON.stringify({ error: 'not found' }));
   });

@@ -24,3 +24,12 @@ describe('CLI', () => {
     expect(parsed.reason).toBeTruthy();
   });
 });
+
+describe('CLI refresh', () => {
+  it('reports stale changes', () => {
+    const out = execFileSync('npx', ['tsx', 'src/cli/index.ts', 'refresh', '--data-dir', dir, '--json'], { encoding: 'utf8' });
+    const parsed = JSON.parse(out);
+    expect(parsed).toHaveProperty('changes');
+    expect(parsed).toHaveProperty('queue');
+  });
+});
