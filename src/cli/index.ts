@@ -12,9 +12,7 @@
  *   tabs.json     — JSON array of exported tabs
  *   branches.txt  — pipe-delimited "name|lastCommit|subject" lines
  */
-import { readFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
-import { buildQueue, parseTodosJson, parseIcs, parseTabsJson, parseBranches } from '../core/index.js';
+import { buildQueue, loadItems } from '../core/index.js';
 import type { QueueItem, Queue } from '../core/index.js';
 
 interface CliOptions {
@@ -38,28 +36,9 @@ function parseArgs(argv: string[]): CliOptions {
   return { command, dataDir, json };
 }
 
-function loadItems(dataDir: string, now: Date): QueueItem[] {
-  const items: QueueItem[] = [];
-  const todosPath = join(dataDir, 'todos.json');
-  if (existsSync(todosPath)) {
-    try { items.push(...parseTodosJson(readFileSync(todosPath, 'utf8'), now)); }
-    catch (e) { console.error(`warning: could not parse todos.json: ${(e as Error).message}`); }
-  }
-  const icsPath = join(dataDir, 'calendar.ics');
-  if (existsSync(icsPath)) {
-    try { items.push(...parseIcs(readFileSync(icsPath, 'utf8'), now)); }
-    catch (e) { console.error(`warning: could not parse calendar.ics: ${(e as Error).message}`); }
-  }
-  const tabsPath = join(dataDir, 'tabs.json');
-  if (existsSync(tabsPath)) {
-    try { items.push(...parseTabsJson(readFileSync(tabsPath, 'utf8'), now)); }
-    catch (e) { console.error(`warning: could not parse tabs.json: ${(e as Error).message}`); }
-  }
-  const branchesPath = join(dataDir, 'branches.txt');
-  if (existsSync(branchesPath)) {
-    try { items.push(...parseBranches(readFileSync(branchesPath, 'utf8'), now)); }
-    catch (e) { console.error(`warning: could not parse branches.txt: ${(e as Error).message}`); }
-  }
+function loadItemsCli(dataDir: string, now: Date) {
+  const { items, warnings } = loadItems(dataDir, now);
+  for (const w of warnings) console.error(`warning: ${w}`);
   return items;
 }
 
@@ -109,7 +88,7 @@ function main(): void {
   const opts = parseArgs(process.argv.slice(2));
   if (opts.command === 'help') { printHelp(); return; }
   const now = new Date();
-  const items = loadItems(opts.dataDir, now);
+  const items = loadItemsCli(opts.dataDir, now);
   const queue = buildQueue(items, now);
 
   if (opts.command === 'next') {
