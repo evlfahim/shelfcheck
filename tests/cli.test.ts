@@ -33,3 +33,18 @@ describe('CLI refresh', () => {
     expect(parsed).toHaveProperty('queue');
   });
 });
+
+describe('CLI flag position', () => {
+  it('accepts --data-dir before the command', () => {
+    const out = execFileSync('npx', ['tsx', 'src/cli/index.ts', '--data-dir', dir, 'queue'], { encoding: 'utf8' });
+    expect(out).toContain('NEXT ACTION: Do the thing');
+  });
+  it('accepts --data-dir=DIR before the command', () => {
+    const out = execFileSync('npx', ['tsx', 'src/cli/index.ts', `--data-dir=${dir}`, 'next'], { encoding: 'utf8' });
+    expect(out).toContain('Do the thing');
+  });
+  it('accepts --json before the command', () => {
+    const out = execFileSync('npx', ['tsx', 'src/cli/index.ts', '--json', 'queue', '--data-dir', dir], { encoding: 'utf8' });
+    expect(JSON.parse(out)).toHaveProperty('items');
+  });
+});

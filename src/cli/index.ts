@@ -27,7 +27,7 @@ interface CliOptions {
 
 function parseArgs(argv: string[]): CliOptions {
   const args = [...argv];
-  const command = (args.shift() as CliOptions['command']) ?? 'queue';
+  let command: CliOptions['command'] | undefined;
   let flagDir: string | undefined;
   let json = false;
   let out: string | undefined;
@@ -42,9 +42,11 @@ function parseArgs(argv: string[]): CliOptions {
     else if (a === '--file') file = args.shift();
     else if (a.startsWith('--file=')) file = a.slice('--file='.length);
     else if (a === '--help' || a === '-h') return { command: 'help', dataDir: 'data', json };
+    else if (!command) command = a as CliOptions['command'];
+    // extra positional args are ignored
   }
   const { dataDir } = resolveDataDir(flagDir);
-  return { command, dataDir, json, out, file };
+  return { command: command ?? 'queue', dataDir, json, out, file };
 }
 
 function loadItemsCli(dataDir: string, now: Date) {
