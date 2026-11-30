@@ -28,7 +28,7 @@ TypeScript/Node core library, plain web UI served locally, JSON/SQLite-free loca
 Keep all logic in src/core (pure functions + adapters); the web UI and Obsidian plugin are thin shells. Obsidian plugin imports the built core via ESM/CommonJS bundle, reads the same local data directory, and exposes a command/sidebar that renders the queue and opens the next action.
 
 ## Steps
-- [ ] 1. Initialize npm TypeScript project with Vitest and a src/core, src/ui, src/cli layout
+- [x] 1. Initialize npm TypeScript project with Vitest and a src/core, src/ui, src/cli layout
 - [ ] 2. Add core types for QueueItem, Source, Priority and NextAction
 - [ ] 3. Implement queue merge/dedupe/rank logic with unit tests
 - [ ] 4. Add adapters for todos, calendar/.ics, git branches and exported tabs
