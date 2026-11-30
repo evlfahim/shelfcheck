@@ -1,5 +1,161 @@
 <!doctype html>
 <html lang="en">
-  <head><meta charset="utf-8"><title>ShelfCheck</title></head>
-  <body><h1>ShelfCheck</h1></body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShelfCheck</title>
+<style>
+  :root {
+    --bg: #0f1115; --panel: #171a21; --panel2: #1e222b; --border: #2a2f3a;
+    --text: #e8eaf0; --muted: #9aa3b2; --accent: #6ee7b7; --accent2: #7dd3fc;
+    --critical: #f87171; --high: #fb923c; --medium: #facc15; --low: #94a3b8;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, sans-serif; }
+  header { padding: 20px 28px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  h1 { font-size: 20px; margin: 0; letter-spacing: -0.02em; }
+  h1 span { color: var(--accent); }
+  .meta { color: var(--muted); font-size: 12px; }
+  button { background: var(--panel2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px; cursor: pointer; font-size: 13px; }
+  button:hover { border-color: var(--accent); color: var(--accent); }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 20px 60px; }
+  .next { background: linear-gradient(135deg, #14231c, #131a26); border: 1px solid #2c4a3a; border-radius: 16px; padding: 22px 24px; margin-bottom: 22px; }
+  .next .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-weight: 700; }
+  .next h2 { margin: 8px 0 6px; font-size: 24px; line-height: 1.25; }
+  .next .reason { color: var(--muted); font-size: 13px; margin-bottom: 12px; }
+  .next a { color: var(--accent2); text-decoration: none; font-size: 13px; word-break: break-all; }
+  .next a:hover { text-decoration: underline; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; padding: 3px 9px; border-radius: 999px; border: 1px solid; }
+  .badge.critical { color: var(--critical); border-color: var(--critical); }
+  .badge.high { color: var(--high); border-color: var(--high); }
+  .badge.medium { color: var(--medium); border-color: var(--medium); }
+  .badge.low { color: var(--low); border-color: var(--low); }
+  .badge.source { color: var(--accent2); border-color: #2c4a5a; }
+  .badge.status { color: var(--muted); border-color: var(--border); }
+  .warnings { background: #2a1d12; border: 1px solid #4a3418; color: #fbbf24; border-radius: 10px; padding: 10px 14px; margin-bottom: 18px; font-size: 13px; }
+  .warnings ul { margin: 4px 0 0; padding-left: 18px; }
+  .empty { color: var(--muted); text-align: center; padding: 40px 0; }
+  .item { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; align-items: start; }
+  .item.done, .item.stale { opacity: 0.55; }
+  .item h3 { margin: 0 0 4px; font-size: 16px; font-weight: 600; }
+  .item .detail { color: var(--muted); font-size: 13px; margin: 0 0 6px; }
+  .item .reason { color: var(--muted); font-size: 12px; margin: 0 0 8px; }
+  .item .link { font-size: 12px; color: var(--accent2); text-decoration: none; word-break: break-all; }
+  .item .link:hover { text-decoration: underline; }
+  .item .side { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+  .item .score { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 12px; }
+  .item .due { font-size: 12px; color: var(--muted); }
+  .item .due.overdue { color: var(--critical); }
+  .section-title { font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin: 26px 0 10px; }
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 20px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Shelf<span>Check</span></h1>
+  <div class="meta" id="meta">loading…</div>
+  <button id="refresh">↻ Refresh</button>
+</header>
+<main>
+  <section id="next-wrap"></section>
+  <div id="warnings"></div>
+  <div class="section-title">Today's queue</div>
+  <div id="queue"></div>
+</main>
+<footer>Local-first · data stays on this machine</footer>
+<script>
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDue = (iso) => {
+  if (!iso) return '';
+  const t = Date.parse(iso);
+  if (Number.isNaN(t)) return esc(iso);
+  const d = new Date(t);
+  const now = Date.now();
+  const hours = (t - now) / 3.6e6;
+  const label = d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  if (hours < 0) return `overdue · ${label}`;
+  if (hours <= 24) return `due in ${Math.round(hours)}h · ${label}`;
+  return `due ${label}`;
+};
+const isOverdue = (iso) => iso && !Number.isNaN(Date.parse(iso)) && Date.parse(iso) < Date.now();
+const link = (url) => {
+  if (!url) return '';
+  const safe = /^(https?|file|obsidian|git):/i.test(url) || url.startsWith('/') ? url : '#';
+  return `<a class="link" href="${esc(safe)}" target="_blank" rel="noopener noreferrer">${esc(url)}</a>`;
+};
+function renderNext(next) {
+  const wrap = document.getElementById('next-wrap');
+  if (!next) { wrap.innerHTML = '<div class="next"><div class="label">Next action</div><h2>Nothing on the desk</h2><div class="reason">No open items right now.</div></div>'; return; }
+  const it = next.item;
+  wrap.innerHTML = `<div class="next">
+    <div class="label">Next action</div>
+    <h2>${esc(it.title)}</h2>
+    <div class="reason">${esc(next.reason)}</div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <span class="badge ${esc(it.priority)}">${esc(it.priority)}</span>
+      <span class="badge source">${esc(it.source.label)}</span>
+      ${it.due ? `<span class="badge status">${esc(fmtDue(it.due))}</span>` : ''}
+    </div>
+    ${it.link ? `<div style="margin-top:12px">${link(it.link)}</div>` : ''}
+  </div>`;
+}
+function renderItem(it, score) {
+  const overdue = isOverdue(it.due);
+  return `<div class="item ${esc(it.status)}">
+    <div>
+      <h3>${esc(it.title)}</h3>
+      ${it.detail ? `<p class="detail">${esc(it.detail)}</p>` : ''}
+      <p class="reason">${esc(reasonFor(it))}</p>
+      ${it.link ? link(it.link) : ''}
+    </div>
+    <div class="side">
+      <span class="badge ${esc(it.priority)}">${esc(it.priority)}</span>
+      <span class="badge source">${esc(it.source.label)}</span>
+      <span class="badge status">${esc(it.status)}</span>
+      ${it.due ? `<span class="due ${overdue ? 'overdue' : ''}">${esc(fmtDue(it.due))}</span>` : ''}
+      <span class="score">score ${score.toFixed(1)}</span>
+    </div>
+  </div>`;
+}
+function reasonFor(it) {
+  const parts = [];
+  if (it.due) {
+    const t = Date.parse(it.due);
+    if (!Number.isNaN(t)) {
+      const h = (t - Date.now()) / 3.6e6;
+      if (h < 0) parts.push(`overdue by ${Math.round(-h)}h`);
+      else if (h <= 24) parts.push(`due in ${Math.round(h)}h`);
+    }
+  }
+  parts.push(`${it.priority} priority`, `from ${it.source.label}`);
+  return parts.join(', ');
+}
+async function load() {
+  const meta = document.getElementById('meta');
+  try {
+    const res = await fetch('/api/queue', { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    renderNext(data.nextAction);
+    const warn = document.getElementById('warnings');
+    warn.innerHTML = (data.warnings && data.warnings.length)
+      ? `<div class="warnings"><strong>Warnings</strong><ul>${data.warnings.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>` : '';
+    const q = document.getElementById('queue');
+    if (!data.items || data.items.length === 0) {
+      q.innerHTML = '<div class="empty">No items yet. Add todos.json, calendar.ics, tabs.json or branches.txt to the data directory.</div>';
+    } else {
+      q.innerHTML = data.items.map((it) => renderItem(it, typeof it.score === 'number' ? it.score : 0)).join('');
+    }
+    const gen = data.generatedAt ? new Date(data.generatedAt).toLocaleString() : '';
+    meta.textContent = `${data.items.length} item${data.items.length === 1 ? '' : 's'} · updated ${gen}`;
+  } catch (e) {
+    meta.textContent = 'error';
+    document.getElementById('queue').innerHTML = `<div class="empty">Could not load queue: ${esc(e.message)}</div>`;
+  }
+}
+document.getElementById('refresh').addEventListener('click', load);
+load();
+setInterval(load, 60000);
+</script>
+</body>
 </html>
