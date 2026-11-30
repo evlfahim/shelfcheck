@@ -12,28 +12,39 @@
  *   tabs.json     — JSON array of exported tabs
  *   branches.txt  — pipe-delimited "name|lastCommit|subject" lines
  */
-import { buildQueue, loadItems, applyDetection } from '../core/index.js';
+import { buildQueue, loadItems, applyDetection, resolveDataDir, exportSnapshot, importSnapshot } from '../core/index.js';
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
 import type { QueueItem, Queue } from '../core/index.js';
 
 interface CliOptions {
-  command: 'queue' | 'next' | 'refresh' | 'help';
+  command: 'queue' | 'next' | 'refresh' | 'export' | 'import' | 'help';
   dataDir: string;
   json: boolean;
+  out?: string;
+  file?: string;
 }
 
 function parseArgs(argv: string[]): CliOptions {
   const args = [...argv];
   const command = (args.shift() as CliOptions['command']) ?? 'queue';
-  let dataDir = process.env.SHELFCHECK_DATA_DIR ?? 'data';
+  let flagDir: string | undefined;
   let json = false;
+  let out: string | undefined;
+  let file: string | undefined;
   while (args.length > 0) {
     const a = args.shift()!;
     if (a === '--json') json = true;
-    else if (a === '--data-dir') dataDir = args.shift() ?? dataDir;
-    else if (a.startsWith('--data-dir=')) dataDir = a.slice('--data-dir='.length);
-    else if (a === '--help' || a === '-h') return { command: 'help', dataDir, json };
+    else if (a === '--data-dir') flagDir = args.shift();
+    else if (a.startsWith('--data-dir=')) flagDir = a.slice('--data-dir='.length);
+    else if (a === '--out') out = args.shift();
+    else if (a.startsWith('--out=')) out = a.slice('--out='.length);
+    else if (a === '--file') file = args.shift();
+    else if (a.startsWith('--file=')) file = a.slice('--file='.length);
+    else if (a === '--help' || a === '-h') return { command: 'help', dataDir: 'data', json };
   }
-  return { command, dataDir, json };
+  const { dataDir } = resolveDataDir(flagDir);
+  return { command, dataDir, json, out, file };
 }
 
 function loadItemsCli(dataDir: string, now: Date) {
@@ -76,6 +87,10 @@ Usage:
   shelfcheck queue [--data-dir DIR] [--json]   Print today's queue and next action
   shelfcheck next  [--data-dir DIR] [--json]   Print only the next action
   shelfcheck refresh [--data-dir DIR] [--json] Re-scan sources, mark stale/done items
+  shelfcheck export [--data-dir DIR] [--out FILE] [--json]
+                                               Export queue snapshot (default: <data-dir>/snapshot.json)
+  shelfcheck import [--data-dir DIR] [--file FILE] [--json]
+                                               Import a snapshot and print the restored queue
   shelfcheck help                              Show this help
 
 Data directory (default: ./data or \$SHELFCHECK_DATA_DIR):
@@ -106,6 +121,27 @@ function main(): void {
     }
     console.log('');
     console.log(formatQueue(queue));
+    return;
+  }
+
+  if (opts.command === 'export') {
+    const out = opts.out ?? join(opts.dataDir, 'snapshot.json');
+    const snapshot = exportSnapshot(items, queue, now);
+    writeFileSync(out, JSON.stringify(snapshot, null, 2));
+    if (opts.json) { console.log(JSON.stringify({ out, snapshot }, null, 2)); return; }
+    console.log(`Exported ${items.length} item(s) to ${out}`);
+    return;
+  }
+
+  if (opts.command === 'import') {
+    const file = opts.file ?? join(opts.dataDir, 'snapshot.json');
+    if (!existsSync(file)) { console.error(`snapshot not found: ${file}`); process.exitCode = 1; return; }
+    const parsed = importSnapshot(JSON.parse(readFileSync(file, 'utf8')));
+    for (const w of parsed.warnings) console.error(`warning: ${w}`);
+    const importedQueue = buildQueue(parsed.items, now);
+    if (opts.json) { console.log(JSON.stringify({ file, warnings: parsed.warnings, queue: importedQueue }, null, 2)); return; }
+    console.log(`Imported ${parsed.items.length} item(s) from ${file}`);
+    console.log(formatQueue(importedQueue));
     return;
   }
 

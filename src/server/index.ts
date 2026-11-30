@@ -14,7 +14,7 @@ import { createServer, type Server } from 'node:http';
 import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildQueue, loadItems, scoreItem, applyDetection } from '../core/index.js';
+import { buildQueue, loadItems, scoreItem, applyDetection, resolveDataDir } from '../core/index.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const UI_FILE = join(__dirname, '..', 'ui', 'index.html');
@@ -54,14 +54,15 @@ export function createApp(opts: ServerOptions): Server {
 
 function parseArgs(argv: string[]): ServerOptions {
   let port = Number(process.env.PORT ?? 4173);
-  let dataDir = process.env.SHELFCHECK_DATA_DIR ?? 'data';
+  let flagDir: string | undefined;
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
     if (a === '--port') port = Number(argv[++i]);
     else if (a.startsWith('--port=')) port = Number(a.slice(7));
-    else if (a === '--data-dir') dataDir = argv[++i] ?? dataDir;
-    else if (a.startsWith('--data-dir=')) dataDir = a.slice('--data-dir='.length);
+    else if (a === '--data-dir') flagDir = argv[++i];
+    else if (a.startsWith('--data-dir=')) flagDir = a.slice('--data-dir='.length);
   }
+  const { dataDir } = resolveDataDir(flagDir);
   return { port, dataDir };
 }
 

@@ -36,7 +36,7 @@ Keep all logic in src/core (pure functions + adapters); the web UI and Obsidian 
 - [x] 6. Add local web server serving the UI and JSON API
 - [x] 7. Build the web dashboard showing queue, reasons and source links
 - [x] 8. Add stale/done detection and refresh command
-- [ ] 9. Add export/import and data-directory configuration
+- [x] 9. Add export/import and data-directory configuration
 - [ ] 10. Package core as a reusable library with a build script
 - [ ] 11. Create Obsidian plugin shell that imports the core and renders the queue
 - [ ] 12. Write README with run instructions and plugin packaging steps
