@@ -43,4 +43,4 @@ Keep all logic in src/core (pure functions + adapters); the web UI and Obsidian 
 - [x] 13. Parse CLI flags before and after the command (or normalize argv) so `--data-dir` works in any position
 - [x] 14. Print usage/error and exit non-zero on unknown commands instead of silently running queue
 - [x] 15. Handle EADDRINUSE in the web server with a clean error message and non-zero exit
-- [ ] 16. Make `--help`/`help` print usage regardless of flag position
+- [x] 16. Make `--help`/`help` print usage regardless of flag position

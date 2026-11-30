@@ -39,11 +39,11 @@ function parseArgs(argv: string[]): CliOptions {
   while (args.length > 0) {
     const a = args.shift()!;
     if (a === '--json') json = true;
-    else if (a === '--data-dir') flagDir = args.shift();
+    else if (a === '--data-dir') { const v = args[0]; if (v !== undefined && !v.startsWith('--')) flagDir = args.shift(); }
     else if (a.startsWith('--data-dir=')) flagDir = a.slice('--data-dir='.length);
-    else if (a === '--out') out = args.shift();
+    else if (a === '--out') { const v = args[0]; if (v !== undefined && !v.startsWith('--')) out = args.shift(); }
     else if (a.startsWith('--out=')) out = a.slice('--out='.length);
-    else if (a === '--file') file = args.shift();
+    else if (a === '--file') { const v = args[0]; if (v !== undefined && !v.startsWith('--')) file = args.shift(); }
     else if (a.startsWith('--file=')) file = a.slice('--file='.length);
     else if (a === '--help' || a === '-h') return { command: 'help', dataDir: 'data', json };
     else if (!command) command = a;

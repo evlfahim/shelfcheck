@@ -61,3 +61,22 @@ describe('CLI unknown command', () => {
     expect(err).toContain("unknown command 'bogus'");
   });
 });
+
+describe('CLI help flag position', () => {
+  it('prints usage for --help before the command', () => {
+    const out = execFileSync('npx', ['tsx', 'src/cli/index.ts', '--help', 'queue'], { encoding: 'utf8' });
+    expect(out).toContain('Usage:');
+  });
+  it('prints usage for --help after the command', () => {
+    const out = execFileSync('npx', ['tsx', 'src/cli/index.ts', 'queue', '--help'], { encoding: 'utf8' });
+    expect(out).toContain('Usage:');
+  });
+  it('prints usage for help with flags in any position', () => {
+    const out = execFileSync('npx', ['tsx', 'src/cli/index.ts', 'help', '--data-dir', dir, '--json'], { encoding: 'utf8' });
+    expect(out).toContain('Usage:');
+  });
+  it('prints usage for --help with unknown command', () => {
+    const out = execFileSync('npx', ['tsx', 'src/cli/index.ts', 'bogus', '--help'], { encoding: 'utf8' });
+    expect(out).toContain('Usage:');
+  });
+});
