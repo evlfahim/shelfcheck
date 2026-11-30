@@ -1,8 +1,24 @@
 # ShelfCheck
 
-Local-first daily queue that merges open tabs, todos, calendar events and git branches into one ranked "next action" — instead of a dashboard of separate lists.
+**One ranked "next action" for everything on your desk — open tabs, todos, calendar events and git branches — instead of a dashboard of separate lists.**
 
-No accounts, no paid services, no network. Everything lives in a local data directory.
+Local-first: no accounts, no paid services, no network. Everything lives in a plain local data directory.
+
+![ShelfCheck dashboard — desktop](docs/screenshots/desktop.png)
+
+![ShelfCheck dashboard — mobile](docs/screenshots/mobile.png)
+
+## Why ShelfCheck?
+
+| Tool | Shows | Misses |
+| --- | --- | --- |
+| Browser tab managers | Open tabs | What to do next |
+| Todo apps | Todos | Calendar and repo state |
+| Calendar apps | Events | Work items |
+| Dashboards | Summaries | A single next action |
+| Obsidian inbox notes | Notes | Live sources |
+
+ShelfCheck merges all four sources into one ranked queue and ends in a single, actionable "next action" with a reason and a source link — so you stop browsing lists and start doing.
 
 ## Features
 
@@ -97,13 +113,15 @@ npm run cli -- import --file backup.json
 
 Snapshots are versioned JSON with validation and warnings; import never overwrites your source files — it prints the restored queue.
 
-## Development
+## Tests
 
 ```sh
-npm run typecheck     # tsc --noEmit
 npm test              # vitest run
+npm run typecheck     # tsc --noEmit
 npm run build         # build core library to dist/core (ESM + .d.ts)
 ```
+
+## Development
 
 Layout:
 
