@@ -14,10 +14,13 @@
     "server": "tsx src/server/index.ts",
     "start": "tsx src/server/index.ts",
     "prepublishOnly": "npm run build",
-    "clean": "rm -rf dist"
+    "clean": "rm -rf dist",
+    "build:obsidian": "npm run build && cd obsidian && node build.mjs",
+    "typecheck:obsidian": "cd obsidian && tsc -p tsconfig.json"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
+    "obsidian": "^1.14.4",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"

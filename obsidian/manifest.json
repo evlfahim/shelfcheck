@@ -1,0 +1,9 @@
+{
+  "id": "shelfcheck",
+  "name": "ShelfCheck",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "Local-first daily queue: open tabs, todos, calendar and git branches as one ranked next action.",
+  "author": "ShelfCheck",
+  "isDesktopOnly": true
+}

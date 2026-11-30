@@ -38,5 +38,5 @@ Keep all logic in src/core (pure functions + adapters); the web UI and Obsidian 
 - [x] 8. Add stale/done detection and refresh command
 - [x] 9. Add export/import and data-directory configuration
 - [x] 10. Package core as a reusable library with a build script
-- [ ] 11. Create Obsidian plugin shell that imports the core and renders the queue
+- [x] 11. Create Obsidian plugin shell that imports the core and renders the queue
 - [ ] 12. Write README with run instructions and plugin packaging steps

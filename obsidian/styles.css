@@ -1,0 +1,7 @@
+.shelfcheck-next { padding: 8px; border: 1px solid var(--background-modifier-border); border-radius: 8px; margin-bottom: 8px; background: var(--background-secondary); }
+.shelfcheck-next h3 { margin: 0 0 4px 0; font-size: 1.05em; }
+.shelfcheck-reason { color: var(--text-muted); font-size: 0.85em; margin: 4px 0; }
+.shelfcheck-item { padding: 6px 8px; border-bottom: 1px solid var(--background-modifier-border); }
+.shelfcheck-item:last-child { border-bottom: none; }
+.shelfcheck-meta { color: var(--text-muted); font-size: 0.8em; }
+.shelfcheck-badge { display: inline-block; padding: 1px 6px; border-radius: 8px; font-size: 0.75em; margin-right: 4px; background: var(--background-modifier-hover); }
