@@ -40,3 +40,7 @@ Keep all logic in src/core (pure functions + adapters); the web UI and Obsidian 
 - [x] 10. Package core as a reusable library with a build script
 - [x] 11. Create Obsidian plugin shell that imports the core and renders the queue
 - [x] 12. Write README with run instructions and plugin packaging steps
+- [ ] 13. Parse CLI flags before and after the command (or normalize argv) so `--data-dir` works in any position
+- [ ] 14. Print usage/error and exit non-zero on unknown commands instead of silently running queue
+- [ ] 15. Handle EADDRINUSE in the web server with a clean error message and non-zero exit
+- [ ] 16. Make `--help`/`help` print usage regardless of flag position
