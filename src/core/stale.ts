@@ -1,4 +1,4 @@
-import type { QueueItem } from './types';
+import type { QueueItem } from './types.js';
 
 export interface StaleOptions {
   /** Hours after which an open item is considered stale (default 168 = 7 days). */

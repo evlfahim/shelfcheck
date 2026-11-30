@@ -4,7 +4,7 @@
  * Snapshot format (JSON):
  *   { version: 1, exportedAt: ISO, items: QueueItem[], queue: Queue }
  */
-import type { Queue, QueueItem } from './types';
+import type { Queue, QueueItem } from './types.js';
 
 export const SNAPSHOT_VERSION = 1;
 

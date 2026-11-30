@@ -1,5 +1,5 @@
-import type { NextAction, Queue, QueueItem, Priority } from './types';
-import { priorityRank } from './types';
+import type { NextAction, Queue, QueueItem, Priority } from './types.js';
+import { priorityRank } from './types.js';
 
 /** Weights for the urgency score. */
 export const SCORE_WEIGHTS = {

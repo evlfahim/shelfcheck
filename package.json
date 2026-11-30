@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "description": "Local-first daily queue that merges open tabs, todos, calendar events and git branches into one ranked next action",
   "type": "module",
-  "main": "dist/core/index.js",
-  "types": "dist/core/index.d.ts",
+  "main": "./dist/core/index.js",
+  "types": "./dist/core/index.d.ts",
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "test": "vitest run",
@@ -12,12 +12,26 @@
     "typecheck": "tsc --noEmit",
     "cli": "tsx src/cli/index.ts",
     "server": "tsx src/server/index.ts",
-    "start": "tsx src/server/index.ts"
+    "start": "tsx src/server/index.ts",
+    "prepublishOnly": "npm run build",
+    "clean": "rm -rf dist"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
-  }
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/core/index.d.ts",
+      "import": "./dist/core/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist/core",
+    "README.md"
+  ],
+  "sideEffects": false
 }

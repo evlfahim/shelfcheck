@@ -1,4 +1,4 @@
-import type { QueueItem, Priority, ItemStatus } from '../types';
+import type { QueueItem, Priority, ItemStatus } from '../types.js';
 
 export interface TodoInput {
   id?: string;

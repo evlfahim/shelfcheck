@@ -1,4 +1,4 @@
-import type { QueueItem } from '../types';
+import type { QueueItem } from '../types.js';
 
 /** Unfold an iCalendar content line (continuation lines start with a space). */
 function unfold(ics: string): string[] {

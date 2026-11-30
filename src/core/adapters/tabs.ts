@@ -1,4 +1,4 @@
-import type { QueueItem } from '../types';
+import type { QueueItem } from '../types.js';
 
 export interface TabInput {
   title: string;
